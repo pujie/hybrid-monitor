@@ -1,0 +1,64 @@
+<head>
+    <meta charset="UTF-8">
+    <title>Live Sales Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Live Sales Monitor</h3>
+        <span class="badge badge-success" id="status-badge">Connected (Real-time)</span>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Transaksi</h6>
+                    <h2 id="total-transaksi"><%= data.stats.total_transaksi %></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Omzet</h6>
+                    <h2 id="total-omzet">Rp <%= Number(data.stats.omzet).toLocaleString('id-ID') %></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white font-weight-bold">5 Transaksi Terakhir</div>
+        <ul class="list-group list-group-flush" id="recent-list">
+            <% data.recent.forEach(item => { %>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><%= item.nama_produk %></span>
+                    <strong>Rp <%= Number(item.total_harga).toLocaleString('id-ID') %></strong>
+                </li>
+            <% }) %>
+        </ul>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    // Dengarkan event dari Node.js
+    socket.on('dashboard_update', (data) => {
+        document.getElementById('total-transaksi').innerText = data.stats.total_transaksi;
+        document.getElementById('total-omzet').innerText = 'Rp ' + Number(data.stats.omzet).toLocaleString('id-ID');
+
+        const list = document.getElementById('recent-list');
+        list.innerHTML = data.recent.map(item => `
+            <li class="list-group-item d-flex justify-content-between bg-warning-light">
+                <span>${item.nama_produk}</span>
+                <strong>Rp ${Number(item.total_harga).toLocaleString('id-ID')}</strong>
+            </li>
+        `).join('');
+    });
+</script>
+</body>
+</html>
